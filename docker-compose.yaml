@@ -1,0 +1,44 @@
+services:
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:stable
+    container_name: frigate
+    restart: unless-stopped
+    privileged: true            # gives access to the Intel iGPU (/dev/dri) if the NAS has one
+    shm_size: "256mb"
+    env_file:
+      - .env                    # holds FRIGATE_RTSP_PASSWORD (see .env.example)
+    environment:
+      - TZ=${TZ:-UTC}             # your time zone, set in .env
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./config:/config
+      - ./storage:/media/frigate
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    ports:
+      - "8971:8971"     # Frigate web UI (login)
+      - "5000:5000"     # internal API, used by the Home Assistant integration
+      - "8554:8554"     # RTSP restream
+      - "8555:8555/tcp" # WebRTC
+      - "8555:8555/udp" # WebRTC
+
+  speed:
+    # Our own speed calculator (Frigate's built-in estimate is wrong for this view).
+    # Reads finished car events from Frigate and writes speed/speeds.csv.
+    image: python:3.12-alpine
+    container_name: frigate-speed
+    restart: unless-stopped
+    depends_on:
+      - frigate
+    environment:
+      - TZ=${TZ:-UTC}             # your time zone, set in .env
+      - FRIGATE_URL=http://frigate:5000
+      - DATA_DIR=/data
+    ports:
+      - "8090:8090"         # stats for Home Assistant: /stats and /cars?hours=24
+    volumes:
+      - ./speed:/app:ro
+      - ./speed/data:/data
+    command: ["python", "-u", "/app/speed.py"]

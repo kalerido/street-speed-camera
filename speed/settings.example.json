@@ -1,0 +1,36 @@
+{
+  "_read_me": "Copy this file to speed/data/settings.json and replace every null. Lines starting with _ are help text and are ignored. The service re-reads this file every 15 s; it measures nothing until all REQUIRED values are filled in. See README, 'Setup checklist'.",
+
+  "_x_a": "REQUIRED. Landmark A (pole, tree, driveway edge...) on the near curb, LEFT side of the picture: its x position from 0 (left edge) to 1 (right edge). Example: 0.31",
+  "x_a": null,
+
+  "_x_b": "REQUIRED. Landmark B on the near curb, RIGHT side of the picture: its x position from 0 to 1. Pick two landmarks as far apart as possible while the whole road between them is visible. Example: 0.71",
+  "x_b": null,
+
+  "_len_ft": "REQUIRED. Real distance from landmark A to landmark B along the road, in feet. Measure it on a satellite map (Google Maps: right-click > Measure distance) or with a tape. Example: 65",
+  "len_ft": null,
+
+  "_y_min": "REQUIRED. The road band: where the BOTTOM edge of passing cars' boxes sits in the picture, from 0 (top) to 1 (bottom). y_min = the far lane, y_max = the near lane. Read them from a few car snapshots in Frigate. Example: 0.33",
+  "y_min": null,
+
+  "_y_max": "REQUIRED. See y_min. Example: 0.43",
+  "y_max": null,
+
+  "_speed_limit": "REQUIRED. Your street's speed limit in mph. Example: 25",
+  "speed_limit": null,
+
+  "_moving_right_is_eastbound": "true if cars moving to the RIGHT in the picture are heading east, false if they are heading west. The two directions are always called eastbound / westbound.",
+  "moving_right_is_eastbound": true,
+
+  "_factors": "Per-lane speed corrections. Start at 1.0 (no correction). After a GPS test drive: factor = GPS speed / camera speed for that direction.",
+  "eastbound_factor": 1.0,
+  "westbound_factor": 1.0,
+
+  "_length_factors": "Per-lane SIZE corrections (speeds are not affected). 0 = use the speed factor. After driving a car of known length past: factor = real length / length the camera reported.",
+  "eastbound_length_factor": 0.0,
+  "westbound_length_factor": 0.0,
+
+  "_location": "Optional. Rough latitude / longitude (1 decimal is plenty), only used to work out sunrise and sunset for the night rules. Leave 0 to use fixed night hours instead (night_start_hour / night_end_hour, default 17 and 7).",
+  "latitude": 0.0,
+  "longitude": 0.0
+}

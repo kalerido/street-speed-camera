@@ -70,10 +70,33 @@ home-assistant/dashboard/speed-camera-dashboard.json  the dashboard (2 views)
 
 ## What you need
 
-- A camera that sees the street **from the side**, so cars cross the picture left to right. 4K helps a lot if the road is far away; a 25+ fps stream helps too.
-- A computer that runs Docker 24/7 and can run Frigate's object detection (Intel iGPU, Coral, Nvidia...).
-- Home Assistant (any install type) on the same network.
-- About an hour for setup, plus a test drive for calibration. Some comfort with editing YAML/JSON files helps.
+### Hardware
+
+- **A camera that sees the street from the side**, so cars cross the picture left to right. It must offer an **RTSP stream** (most security cameras do; some need it switched on in the camera's own app or web page). 4K helps a lot if the road is far away; 25+ frames per second helps too.
+- **A computer that stays on 24/7** to run Docker: a NAS that supports Docker (Synology, UGREEN, QNAP, Unraid...), a mini PC, or a Linux server. Frigate needs some help for object detection: an Intel processor with built-in graphics (like the N100 used here), a Google Coral, or an Nvidia graphics card. See [Frigate's hardware guide](https://docs.frigate.video/frigate/hardware).
+- **A phone** for the calibration test drive.
+
+### Software
+
+Everything is free.
+
+| Software | Needed? | What it's for | Where to get it |
+|---|---|---|---|
+| **Docker** with **Docker Compose** | Required | Runs Frigate and the speed calculator in containers | Built into most NAS systems (Synology "Container Manager", UGREEN "Docker", Unraid). On Linux: [Docker Engine](https://docs.docker.com/engine/install/). On Windows/Mac: [Docker Desktop](https://www.docker.com/products/docker-desktop/) works for testing, but a Linux machine or NAS is better for 24/7 use and graphics acceleration. |
+| **Frigate** (0.14 or newer; written for 0.18) | Required, **installed automatically** | Finds and tracks the cars | Docker downloads it from `docker-compose.yaml`. Nothing to install by hand. |
+| **Python** | Required, **installed automatically** | Runs `speed.py` | Docker downloads the official `python:3.12-alpine` image. `speed.py` uses only Python's built-in libraries, so there's nothing to `pip install`. |
+| **Home Assistant** (2024.10 or newer) | Required | Sensors and dashboard | Any install type (Home Assistant OS, Container, Supervised). [Installation guide](https://www.home-assistant.io/installation/). The dashboard uses only built-in cards: **no HACS or custom cards needed**. |
+| **A text editor** | Required | Editing the config files | Anything that saves plain text: [VS Code](https://code.visualstudio.com/), Notepad++, or Home Assistant's "File editor" / "Studio Code Server" add-ons. Avoid Word. |
+| **A web browser** | Required | Frigate's and Home Assistant's web pages | Any modern browser. |
+| **Your camera's own app** | Usually | Switching on RTSP and finding the stream address | From the camera maker. |
+| **A satellite map** | Required once | Measuring the distance between your two landmarks | [Google Maps](https://maps.google.com) satellite view: right-click → *Measure distance*. |
+| **An image viewer that shows pixel positions** | Required once | Reading `x_a`, `x_b`, `y_min`, `y_max` from a snapshot | Windows Paint (position shows in the bottom bar), GIMP, Photoshop, or Preview on Mac (Tools → Show Inspector). |
+| **A GPS logger app** | Recommended | Calibration test drive | Any app that records speed with timestamps, e.g. "GPS Logger" (Android) or "GPS Tracks" (iPhone). |
+| MQTT broker | **Not needed** | | Home Assistant reads the speed service directly over HTTP. |
+
+### Skills and time
+
+About an hour for setup, plus a test drive for calibration. You should be comfortable copying files to a server, editing YAML/JSON files, and running `docker compose up -d`. No programming is needed.
 
 ## Setup checklist
 

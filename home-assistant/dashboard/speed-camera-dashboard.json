@@ -1,0 +1,823 @@
+{
+  "title": "Speed Camera",
+  "views": [
+    {
+      "title": "Street",
+      "path": "street",
+      "icon": "mdi:road-variant",
+      "type": "sections",
+      "max_columns": 3,
+      "badges": [
+        {
+          "type": "entity",
+          "entity": "sensor.street_vehicles_seen_today",
+          "name": "Vehicles today",
+          "icon": "mdi:car-multiple",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true
+        },
+        {
+          "type": "entity",
+          "entity": "sensor.street_last_vehicle_seen",
+          "name": "Last vehicle",
+          "icon": "mdi:car-clock",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true
+        },
+        {
+          "type": "entity",
+          "entity": "sensor.street_over_limit_today",
+          "name": "Over 30",
+          "icon": "mdi:car-speed-limiter",
+          "color": "amber",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true
+        },
+        {
+          "type": "entity",
+          "entity": "sensor.street_10_plus_over_today",
+          "name": "40+ mph",
+          "icon": "mdi:alert-octagon",
+          "color": "red",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true
+        }
+      ],
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Right now",
+              "icon": "mdi:car-side"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_last_vehicle_seen",
+              "name": "Last vehicle passed"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_last_car_time",
+              "name": "Last speed measured"
+            },
+            {
+              "type": "gauge",
+              "entity": "sensor.street_last_car_speed",
+              "name": "Last measured speed",
+              "unit": "mph",
+              "min": 0,
+              "max": 70,
+              "needle": true,
+              "severity": {
+                "green": 0,
+                "yellow": 31,
+                "red": 40
+              },
+              "grid_options": {
+                "columns": 12,
+                "rows": 3
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_last_car_direction",
+              "name": "Direction"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_last_car_size",
+              "name": "Size"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_last_car_type",
+              "name": "Type"
+            },
+            {
+              "type": "picture-entity",
+              "entity": "camera.driveway_snapshot",
+              "camera_view": "auto",
+              "name": "Driveway (snapshot every 30 s)",
+              "show_state": false,
+              "grid_options": {
+                "columns": 12
+              },
+              "tap_action": {
+                "action": "more-info"
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Today",
+              "icon": "mdi:calendar-today"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_vehicles_seen_today",
+              "name": "Vehicles counted"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_cars_today",
+              "name": "With a speed"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_average_speed_today",
+              "name": "Average"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_85th_percentile_speed_today",
+              "name": "85th percentile"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_median_speed_today",
+              "name": "Median (typical driver)"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_10_mph_pace_today",
+              "name": "Most drivers (10 mph pace)",
+              "state_content": [
+                "state",
+                "pct"
+              ]
+            },
+            {
+              "type": "heading",
+              "heading": "Over the 30 mph limit",
+              "heading_style": "subtitle"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_over_limit_today",
+              "name": "Over 30",
+              "color": "amber"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_5_plus_over_today",
+              "name": "35+ mph",
+              "color": "orange"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_10_plus_over_today",
+              "name": "40+ mph",
+              "color": "red"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_top_speed_today",
+              "name": "Fastest today"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_fastest_last_24_hours",
+              "name": "Fastest, last 24 hours",
+              "icon": "mdi:speedometer",
+              "color": "red",
+              "state_content": [
+                "state",
+                "when",
+                "direction"
+              ],
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "heading",
+              "heading": "Last hour",
+              "heading_style": "subtitle"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_vehicles_seen_last_hour",
+              "name": "Vehicles counted"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_cars_last_hour",
+              "name": "With a speed"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_average_speed_last_hour",
+              "name": "Average"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Last 30 days",
+              "icon": "mdi:calendar-month"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_vehicles_seen_30_days",
+              "name": "Vehicles seen (all types)",
+              "icon": "mdi:eye",
+              "color": "blue",
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_cars_measured_30_days",
+              "name": "Cars measured"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_average_speed_30_days",
+              "name": "Average"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_85th_percentile_30_days",
+              "name": "85th percentile"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_over_limit_30_days",
+              "name": "Over 30",
+              "color": "amber"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_5_plus_over_30_days",
+              "name": "35+ mph",
+              "color": "orange"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_10_plus_over_30_days",
+              "name": "40+ mph",
+              "color": "red"
+            },
+            {
+              "type": "markdown",
+              "content": "<small>Vehicles seen = every car, pickup, truck, bus and motorcycle Frigate tracked on the street, with or without a speed. Percentages are of cars that got a speed. 35+ = 5 or more over the limit, 40+ = 10 or more over. Night readings are less precise. Data starts {{ state_attr('sensor.street_vehicles_seen_30_days','since') }}.</small>"
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Speed spread",
+              "icon": "mdi:chart-bell-curve"
+            },
+            {
+              "type": "markdown",
+              "title": "How fast drivers go",
+              "content": "{% set t = state_attr('sensor.street_traffic_details','spread_today') or [] %}{% set w = state_attr('sensor.street_traffic_details','spread_7d') or [] %}| Speed | Today | | 7 days |\n|:--|--:|:--|--:|\n{% for b in t %}| {{ '**' if loop.index0 >= 2 else '' }}{{ b.band }} mph{{ '**' if loop.index0 >= 2 else '' }} | {{ b.count }} | {{ '█' * ((b.pct / 3) | round(0, 'ceil') | int) }} {{ b.pct }}% | {{ w[loop.index0].pct if w else '-' }}% |\n{% endfor %}\nBold rows are over the 30 mph limit. Cars with a measured speed only.",
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "heading",
+              "heading": "By direction",
+              "heading_style": "subtitle"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_average_eastbound_today",
+              "name": "Eastbound average"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_average_westbound_today",
+              "name": "Westbound average"
+            },
+            {
+              "type": "markdown",
+              "title": "Last 24 hours by hour",
+              "content": "{% set hrs = state_attr('sensor.street_traffic_details','by_hour_24h') or [] %}| Hour | Counted | East | West | Avg mph |\n|:--|--:|--:|--:|--:|\n{% for h in hrs | reverse %}| {{ h.hour }} | {{ h.counted }} | {{ h.east }} | {{ h.west }} | {{ h.avg_mph if h.avg_mph is not none else '-' }} |\n{% endfor %}\nEast / West = cars with a measured speed (after dark few get one).",
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Fastest 5, last 6 hours",
+              "icon": "mdi:trophy"
+            },
+            {
+              "type": "markdown",
+              "content": "{% set top = state_attr('sensor.street_traffic_details','top5_6h') or [] %}{% if top %}| # | Speed | When | Direction | Size |\n|--:|--:|:--|:--|:--|\n{% for t in top %}| {{ loop.index }} | **{{ t.mph }}** | {{ t.when }} | {{ t.direction | replace('bound', '') | capitalize }} | {{ t.size or '-' }} |\n{% endfor %}{% else %}No cars measured in the last 6 hours.{% endif %}",
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "picture-entity",
+              "entity": "camera.street_fastest_car",
+              "name": "#1 fastest, 6 h - tap to enlarge",
+              "show_name": true,
+              "show_state": false,
+              "camera_view": "auto",
+              "tap_action": {
+                "action": "more-info"
+              },
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "picture-entity",
+              "entity": "camera.street_fastest_car_2",
+              "name": "#2 fastest, 6 h",
+              "show_name": true,
+              "show_state": false,
+              "camera_view": "auto",
+              "tap_action": {
+                "action": "more-info"
+              },
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "picture-entity",
+              "entity": "camera.street_fastest_car_3",
+              "name": "#3 fastest, 6 h",
+              "show_name": true,
+              "show_state": false,
+              "camera_view": "auto",
+              "tap_action": {
+                "action": "more-info"
+              },
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "picture-entity",
+              "entity": "camera.street_fastest_car_4",
+              "name": "#4 fastest, 6 h",
+              "show_name": true,
+              "show_state": false,
+              "camera_view": "auto",
+              "tap_action": {
+                "action": "more-info"
+              },
+              "grid_options": {
+                "columns": 6
+              }
+            },
+            {
+              "type": "picture-entity",
+              "entity": "camera.street_fastest_car_5",
+              "name": "#5 fastest, 6 h",
+              "show_name": true,
+              "show_state": false,
+              "camera_view": "auto",
+              "tap_action": {
+                "action": "more-info"
+              },
+              "grid_options": {
+                "columns": 6
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Vehicles",
+              "icon": "mdi:car-estate"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_heavy_vehicles_today",
+              "name": "Trucks & buses (27 ft+)"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_pickup_size_vehicles_today",
+              "name": "Pickup size (21-27 ft)"
+            },
+            {
+              "type": "markdown",
+              "title": "Today by vehicle",
+              "content": "{% set m = state_attr('sensor.street_vehicle_mix_today','by_size') or {} %}{% set t = state_attr('sensor.street_vehicle_mix_today','by_type') or {} %}| Size | Cars | Avg mph |\n|:--|--:|--:|\n{% for k, v in m.items() %}| {{ k | title }} | {{ v.count }} | {{ v.avg_mph }} |\n{% endfor %}{% if t %}\n\n| Type | Cars | Avg mph |\n|:--|--:|--:|\n{% for k, v in t.items() %}| {{ k | title }} | {{ v.count }} | {{ v.avg_mph }} |\n{% endfor %}{% else %}\n\n*Vehicle types appear here once the trained model is running.*{% endif %}",
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "markdown",
+              "content": "<small>Size is estimated from the length of the detection box (small < 15 ft, medium 15-21, large 21-27, very large > 27). Rough: a long SUV and a short pickup can land in the same class.</small>",
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Trends",
+              "icon": "mdi:chart-line"
+            },
+            {
+              "type": "history-graph",
+              "title": "Car speeds (24 h)",
+              "hours_to_show": 24,
+              "entities": [
+                {
+                  "entity": "sensor.street_last_car_speed",
+                  "name": "Car speed"
+                }
+              ],
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "statistics-graph",
+              "title": "Speed by hour (7 days)",
+              "chart_type": "line",
+              "period": "hour",
+              "days_to_show": 7,
+              "stat_types": [
+                "mean",
+                "max"
+              ],
+              "entities": [
+                {
+                  "entity": "sensor.street_last_car_speed",
+                  "name": "Car speed"
+                }
+              ],
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "statistics-graph",
+              "title": "Vehicles per hour (2 days)",
+              "chart_type": "bar",
+              "period": "hour",
+              "days_to_show": 2,
+              "stat_types": [
+                "change"
+              ],
+              "entities": [
+                {
+                  "entity": "sensor.street_vehicles_seen_today",
+                  "name": "Counted"
+                },
+                {
+                  "entity": "sensor.street_cars_today",
+                  "name": "With a speed"
+                }
+              ],
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "statistics-graph",
+              "title": "Vehicles per day (30 days)",
+              "chart_type": "bar",
+              "period": "day",
+              "days_to_show": 30,
+              "stat_types": [
+                "change"
+              ],
+              "entities": [
+                {
+                  "entity": "sensor.street_vehicles_seen_today",
+                  "name": "Counted"
+                },
+                {
+                  "entity": "sensor.street_cars_today",
+                  "name": "With a speed"
+                },
+                {
+                  "entity": "sensor.street_speeders_today",
+                  "name": "Over 30"
+                }
+              ],
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "history-graph",
+              "title": "Share over the limit (7 days)",
+              "hours_to_show": 168,
+              "entities": [
+                {
+                  "entity": "sensor.street_over_limit_7_days",
+                  "name": "Over 30"
+                },
+                {
+                  "entity": "sensor.street_5_plus_over_7_days",
+                  "name": "35+"
+                },
+                {
+                  "entity": "sensor.street_10_plus_over_7_days",
+                  "name": "40+"
+                }
+              ],
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Detection",
+              "icon": "mdi:radar"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_day_detection_24_hours",
+              "name": "Day got a speed (24 h)",
+              "color": "amber"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_night_detection_24_hours",
+              "name": "Night got a speed (24 h)",
+              "color": "indigo"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_measured_share_today",
+              "name": "Got a speed"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_calculator_last_check",
+              "name": "Calculator checked"
+            },
+            {
+              "type": "markdown",
+              "content": "Details and causes are on the **[Detection](/speed-camera/detection)** tab.",
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Detection",
+      "path": "detection",
+      "icon": "mdi:radar",
+      "type": "sections",
+      "max_columns": 3,
+      "badges": [
+        {
+          "type": "entity",
+          "entity": "sensor.street_day_detection_24_hours",
+          "name": "Day got a speed",
+          "icon": "mdi:weather-sunny",
+          "color": "amber",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true
+        },
+        {
+          "type": "entity",
+          "entity": "sensor.street_night_detection_24_hours",
+          "name": "Night got a speed",
+          "icon": "mdi:weather-night",
+          "color": "indigo",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true
+        },
+        {
+          "type": "entity",
+          "entity": "sensor.street_calculator_last_check",
+          "name": "Calculator checked",
+          "show_name": true,
+          "show_state": true,
+          "show_icon": true
+        }
+      ],
+      "sections": [
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Got a speed",
+              "icon": "mdi:check-circle-outline"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_day_detection_24_hours",
+              "name": "Day, last 24 h",
+              "color": "amber",
+              "state_content": [
+                "state",
+                "seen"
+              ]
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_night_detection_24_hours",
+              "name": "Night, last 24 h",
+              "color": "indigo",
+              "state_content": [
+                "state",
+                "seen"
+              ]
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_day_detection_7_days",
+              "name": "Day, 7 days",
+              "color": "amber",
+              "state_content": [
+                "state",
+                "seen"
+              ]
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_night_detection_7_days",
+              "name": "Night, 7 days",
+              "color": "indigo",
+              "state_content": [
+                "state",
+                "seen"
+              ]
+            },
+            {
+              "type": "history-graph",
+              "title": "Got a speed: day vs night (7 days)",
+              "hours_to_show": 168,
+              "entities": [
+                {
+                  "entity": "sensor.street_day_detection_24_hours",
+                  "name": "Day"
+                },
+                {
+                  "entity": "sensor.street_night_detection_24_hours",
+                  "name": "Night"
+                }
+              ],
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "heading",
+              "heading": "Where night cars are lost (24 h)",
+              "heading_style": "subtitle"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_night_lost_tracking_24_hours",
+              "name": "Frigate lost the car",
+              "color": "red"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_night_outside_zone_24_hours",
+              "name": "Outside the zone",
+              "color": "orange"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_night_lost_to_rules_24_hours",
+              "name": "Rejected by rules",
+              "color": "purple"
+            },
+            {
+              "type": "heading",
+              "heading": "Where day cars are lost (24 h)",
+              "heading_style": "subtitle"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_day_lost_tracking_24_hours",
+              "name": "Frigate lost the car",
+              "color": "red"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_day_outside_zone_24_hours",
+              "name": "Outside the zone",
+              "color": "orange"
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.street_day_lost_to_rules_24_hours",
+              "name": "Rejected by rules",
+              "color": "purple"
+            },
+            {
+              "type": "history-graph",
+              "title": "Night losses by cause (7 days)",
+              "hours_to_show": 168,
+              "entities": [
+                {
+                  "entity": "sensor.street_night_lost_tracking_24_hours",
+                  "name": "Lost the car"
+                },
+                {
+                  "entity": "sensor.street_night_outside_zone_24_hours",
+                  "name": "Outside the zone"
+                },
+                {
+                  "entity": "sensor.street_night_lost_to_rules_24_hours",
+                  "name": "Rules"
+                }
+              ],
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Day vs night breakdown",
+              "icon": "mdi:table"
+            },
+            {
+              "type": "markdown",
+              "content": "{% set det = state_attr('sensor.street_traffic_details','detection') or {} %}{% set w = det.get('last24', {}) %}{% set d = w.get('day', {}) %}{% set n = w.get('night', {}) %}| Last 24 hours | ☀️ Day | 🌙 Night |\n|:--|--:|--:|\n| Vehicles seen | {{ d.seen }} | {{ n.seen }} |\n| **Got a speed** | **{{ d.pct }}%** ({{ d.measured }}) | **{{ n.pct }}%** ({{ n.measured }}) |\n| Frigate lost the car | {{ d.lost_tracking_pct }}% | {{ n.lost_tracking_pct }}% |\n| Tracked, but outside the measuring zone | {{ d.lost_zone_pct }}% | {{ n.lost_zone_pct }}% |\n| Rejected by the speed rules | {{ d.lost_rules_pct }}% | {{ n.lost_rules_pct }}% |\n| Avg points, cars with a speed | {{ d.avg_points_measured }} | {{ n.avg_points_measured }} |\n| Avg points, skipped cars | {{ d.avg_points_skipped }} | {{ n.avg_points_skipped }} |\n| Left out: parked / driveway, not traffic | {{ d.not_street }} | {{ n.not_street }} |\n\n**Skipped cars by points Frigate gave**\n\n| Points | ☀️ Day | 🌙 Night |\n|:--|--:|--:|\n{% for k in ['0-1','2','3','4+'] %}| {{ k }} | {{ d.get('skip_points', {}).get(k, 0) }} | {{ n.get('skip_points', {}).get(k, 0) }} |\n{% endfor %}\n**All skip reasons** (\"too few points\" = lost the car + outside the zone)\n\n| Reason | ☀️ Day | 🌙 Night |\n|:--|--:|--:|\n{% set keys = (d.get('reasons', {}).keys() | list + n.get('reasons', {}).keys() | list) | unique | list %}{% for k in keys %}| {{ k | capitalize }} | {{ d.get('reasons', {}).get(k, 0) }} | {{ n.get('reasons', {}).get(k, 0) }} |\n{% endfor %}\n<small>Night = {{ det.get('night_hours', '17:00-7:00') }}. Lost the car = Frigate gave 3 or fewer positions (fix: lighting, camera, Frigate settings). Outside the zone = tracked on the street, but not enough on the measured stretch (fix: zone position). Parked and driveway vehicles are left out of all counts. Rules = path too jumpy, too short or stopped (fix: tune the speed rules).</small>",
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "cards": [
+            {
+              "type": "heading",
+              "heading": "Day by day",
+              "icon": "mdi:calendar-week"
+            },
+            {
+              "type": "markdown",
+              "content": "{% set det = state_attr('sensor.street_traffic_details','detection') or {} %}| Date | ☀️ Seen | ☀️ Got a speed | 🌙 Seen | 🌙 Got a speed |\n|:--|--:|--:|--:|--:|\n{% for r in det.get('daily', []) | reverse %}{% if r.day_seen or r.night_seen %}| {{ r.date }} | {{ r.day_seen }} | {{ r.day_pct if r.day_pct is not none else '-' }}% | {{ r.night_seen }} | {{ r.night_pct if r.night_pct is not none else '-' }}% |\n{% endif %}{% endfor %}\n<small>Night counts early morning (before 7 AM) and evening (5 PM on) of each date.</small>",
+              "grid_options": {
+                "columns": 12
+              }
+            },
+            {
+              "type": "heading",
+              "heading": "Hour by hour (24 h)",
+              "icon": "mdi:clock-outline"
+            },
+            {
+              "type": "markdown",
+              "content": "{% set hrs = state_attr('sensor.street_traffic_details','by_hour_24h') or [] %}| Hour | | Seen | Got a speed | % |\n|:--|:-:|--:|--:|--:|\n{% for h in hrs | reverse %}| {{ h.hour }} | {{ '🌙' if h.night else '☀️' }} | {{ h.counted }} | {{ h.measured }} | {{ h.pct if h.pct is not none else '-' }}% |\n{% endfor %}",
+              "grid_options": {
+                "columns": 12
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

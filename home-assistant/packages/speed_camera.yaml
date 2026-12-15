@@ -1,0 +1,409 @@
+# Street speed camera
+# Raw data lives on the server (frigate-speed container: speeds.db / speeds.csv).
+# Home Assistant only polls the summary from http://YOUR_SERVER_IP:8090/stats,
+# so the HA database doesn't fill up with every single car.
+# The big table sensor (lists for the dashboard) is kept out of history (takes effect after a restart).
+recorder:
+  exclude:
+    entities:
+      - sensor.street_traffic_details
+
+rest:
+  - resource: http://YOUR_SERVER_IP:8090/stats
+    scan_interval: 15
+    timeout: 10
+    sensor:
+      - name: "Street last car speed"
+        unique_id: street_speed_last_car_mph
+        icon: mdi:speedometer
+        unit_of_measurement: "mph"
+        device_class: speed
+        state_class: measurement
+        value_template: "{{ value_json.last.mph if value_json.last else none }}"
+        json_attributes_path: "$.last"
+        json_attributes: [event_id, time, direction, measured_ft, seconds, points, raw_mph, length_ft, size_class, vehicle_type]
+
+      - name: "Street last car size"
+        unique_id: street_speed_last_car_size
+        icon: mdi:car-estate
+        value_template: "{{ (value_json.last.size_class or 'unknown') | title if value_json.last else none }}"
+
+      - name: "Street last car type"
+        unique_id: street_speed_last_car_type
+        icon: mdi:car-info
+        # filled once Frigate's trained "vehicle_type" model is running
+        value_template: "{{ (value_json.last.vehicle_type or 'not classified') | title if value_json.last else none }}"
+
+      - name: "Street vehicle mix today"
+        unique_id: street_speed_vehicle_mix_today
+        icon: mdi:car-multiple
+        # state = most common size today; attributes = count + average mph per size and per type
+        value_template: >-
+          {% set s = value_json.today.by_size %}
+          {{ (s.keys() | list | first | title) if s else 'none yet' }}
+        json_attributes_path: "$.today"
+        json_attributes: [by_size, by_type]
+
+      - name: "Street last car direction"
+        unique_id: street_speed_last_car_direction
+        icon: mdi:arrow-left-right
+        value_template: "{{ value_json.last.direction | title if value_json.last else none }}"
+
+      - name: "Street last car time"
+        unique_id: street_speed_last_car_time
+        device_class: timestamp
+        value_template: "{{ (value_json.last.ts | as_datetime | as_local).isoformat() if value_json.last else none }}"
+
+      - name: "Street cars today"
+        unique_id: street_speed_cars_today
+        icon: mdi:car-multiple
+        unit_of_measurement: "cars"
+        state_class: total_increasing
+        value_template: "{{ value_json.today.count }}"
+        json_attributes_path: "$.today"
+        json_attributes: [eastbound, westbound]
+
+      - name: "Street speeders today"
+        unique_id: street_speed_speeders_today
+        icon: mdi:car-speed-limiter
+        unit_of_measurement: "cars"
+        state_class: total_increasing
+        value_template: "{{ value_json.today.speeders }}"
+        json_attributes: [speed_limit]
+
+      - name: "Street average speed today"
+        unique_id: street_speed_avg_today
+        icon: mdi:speedometer-medium
+        unit_of_measurement: "mph"
+        device_class: speed
+        state_class: measurement
+        value_template: "{{ value_json.today.avg_mph }}"
+
+      - name: "Street 85th percentile speed today"
+        unique_id: street_speed_p85_today
+        icon: mdi:chart-bell-curve
+        unit_of_measurement: "mph"
+        device_class: speed
+        state_class: measurement
+        value_template: "{{ value_json.today.p85_mph }}"
+
+      - name: "Street top speed today"
+        unique_id: street_speed_max_today
+        icon: mdi:speedometer
+        unit_of_measurement: "mph"
+        device_class: speed
+        state_class: measurement
+        value_template: "{{ value_json.today.max_mph }}"
+
+      - name: "Street median speed today"
+        unique_id: street_speed_median_today
+        icon: mdi:speedometer-medium
+        unit_of_measurement: "mph"
+        device_class: speed
+        state_class: measurement
+        value_template: "{{ value_json.today.median_mph }}"
+
+      - name: "Street 10 mph pace today"
+        unique_id: street_speed_pace_today
+        icon: mdi:arrow-expand-horizontal
+        value_template: >-
+          {% set p = value_json.today.pace %}{{ p.low ~ '-' ~ p.high ~ ' mph' if p else none }}
+        json_attributes_path: "$.today.pace"
+        json_attributes: [low, high, count, pct]
+
+      - name: "Street heavy vehicles today"
+        unique_id: street_speed_heavy_pct_today
+        icon: mdi:truck
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.today.heavy_pct }}"
+
+      - name: "Street pickup size vehicles today"
+        unique_id: street_speed_large_pct_today
+        icon: mdi:truck-flatbed
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.today.large_pct }}"
+
+      - name: "Street average eastbound today"
+        unique_id: street_speed_east_avg_today
+        icon: mdi:arrow-right-bold
+        unit_of_measurement: "mph"
+        device_class: speed
+        state_class: measurement
+        value_template: "{{ value_json.today.east_avg_mph }}"
+
+      - name: "Street average westbound today"
+        unique_id: street_speed_west_avg_today
+        icon: mdi:arrow-left-bold
+        unit_of_measurement: "mph"
+        device_class: speed
+        state_class: measurement
+        value_template: "{{ value_json.today.west_avg_mph }}"
+
+      - name: "Street day detection 24 hours"
+        unique_id: street_speed_det_day_24h
+        icon: mdi:weather-sunny
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.detection.last24.day.pct }}"
+        json_attributes_path: "$.detection.last24.day"
+        json_attributes: [seen, measured, lost_tracking_pct, lost_rules_pct, avg_points_measured, avg_points_skipped]
+
+      - name: "Street night detection 24 hours"
+        unique_id: street_speed_det_night_24h
+        icon: mdi:weather-night
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.detection.last24.night.pct }}"
+        json_attributes_path: "$.detection.last24.night"
+        json_attributes: [seen, measured, lost_tracking_pct, lost_rules_pct, avg_points_measured, avg_points_skipped]
+
+      - name: "Street day detection 7 days"
+        unique_id: street_speed_det_day_7d
+        icon: mdi:weather-sunny
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.detection.week.day.pct }}"
+        json_attributes_path: "$.detection.week.day"
+        json_attributes: [seen, measured]
+
+      - name: "Street night detection 7 days"
+        unique_id: street_speed_det_night_7d
+        icon: mdi:weather-night
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.detection.week.night.pct }}"
+        json_attributes_path: "$.detection.week.night"
+        json_attributes: [seen, measured]
+
+      - name: "Street night lost tracking 24 hours"
+        unique_id: street_speed_night_lost_tracking_24h
+        icon: mdi:eye-off
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.detection.last24.night.lost_tracking_pct }}"
+
+      - name: "Street night lost to rules 24 hours"
+        unique_id: street_speed_night_lost_rules_24h
+        icon: mdi:filter-remove
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.detection.last24.night.lost_rules_pct }}"
+
+      - name: "Street night outside zone 24 hours"
+        unique_id: street_speed_night_lost_zone_24h
+        icon: mdi:vector-square-remove
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.detection.last24.night.lost_zone_pct }}"
+
+      - name: "Street day outside zone 24 hours"
+        unique_id: street_speed_day_lost_zone_24h
+        icon: mdi:vector-square-remove
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.detection.last24.day.lost_zone_pct }}"
+
+      - name: "Street day lost to rules 24 hours"
+        unique_id: street_speed_day_lost_rules_24h
+        icon: mdi:filter-remove-outline
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.detection.last24.day.lost_rules_pct }}"
+
+      - name: "Street day lost tracking 24 hours"
+        unique_id: street_speed_day_lost_tracking_24h
+        icon: mdi:eye-off-outline
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.detection.last24.day.lost_tracking_pct }}"
+
+      - name: "Street traffic details"
+        unique_id: street_speed_details
+        icon: mdi:table
+        value_template: "{{ value_json.all_time_cars }}"
+        json_attributes:
+          - by_hour_24h
+          - top10_7d
+          - top5_6h
+          - spread_today
+          - spread_7d
+          - detection
+
+      - name: "Street fastest last 24 hours"
+        unique_id: street_speed_fastest_24h
+        icon: mdi:speedometer
+        unit_of_measurement: "mph"
+        device_class: speed
+        state_class: measurement
+        value_template: "{{ value_json.fastest_24h.mph if value_json.fastest_24h else none }}"
+        json_attributes_path: "$.fastest_24h"
+        json_attributes:
+          - time
+          - when
+          - direction
+          - size_class
+          - vehicle_type
+          - points
+          - fit_ft
+
+      - name: "Street cars last hour"
+        unique_id: street_speed_cars_last_hour
+        icon: mdi:car-clock
+        unit_of_measurement: "cars"
+        state_class: measurement
+        value_template: "{{ value_json.last_hour.count }}"
+
+      # how far over the limit (share of cars that got a speed)
+      - name: "Street over limit today"
+        unique_id: street_speed_pct_over_today
+        icon: mdi:car-speed-limiter
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.today.pct_over }}"
+      - name: "Street 5 plus over today"
+        unique_id: street_speed_pct_over5_today
+        icon: mdi:numeric-5-circle
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.today.pct_over5 }}"
+        json_attributes_path: "$.today"
+        json_attributes: [over5]
+      - name: "Street 10 plus over today"
+        unique_id: street_speed_pct_over10_today
+        icon: mdi:alert-octagon
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.today.pct_over10 }}"
+        json_attributes_path: "$.today"
+        json_attributes: [over10]
+      - name: "Street over limit 7 days"
+        unique_id: street_speed_pct_over_week
+        icon: mdi:car-speed-limiter
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.week.pct_over }}"
+      - name: "Street 5 plus over 7 days"
+        unique_id: street_speed_pct_over5_week
+        icon: mdi:numeric-5-circle
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.week.pct_over5 }}"
+      - name: "Street 10 plus over 7 days"
+        unique_id: street_speed_pct_over10_week
+        icon: mdi:alert-octagon
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.week.pct_over10 }}"
+      - name: "Street average speed 7 days"
+        unique_id: street_speed_avg_week
+        icon: mdi:speedometer-medium
+        unit_of_measurement: "mph"
+        device_class: speed
+        state_class: measurement
+        value_template: "{{ value_json.week.avg_mph }}"
+      - name: "Street 85th percentile 7 days"
+        unique_id: street_speed_p85_week
+        icon: mdi:chart-bell-curve
+        unit_of_measurement: "mph"
+        device_class: speed
+        state_class: measurement
+        value_template: "{{ value_json.week.p85_mph }}"
+      - name: "Street cars measured 7 days"
+        unique_id: street_speed_count_week
+        icon: mdi:car-multiple
+        unit_of_measurement: "cars"
+        state_class: measurement
+        value_template: "{{ value_json.week.count }}"
+      # 30 days (added 2026-12-13; data only goes back to Dec 11)
+      - name: "Street over limit 30 days"
+        unique_id: street_speed_pct_over_month
+        icon: mdi:car-speed-limiter
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.month.pct_over }}"
+      - name: "Street 5 plus over 30 days"
+        unique_id: street_speed_pct_over5_month
+        icon: mdi:numeric-5-circle
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.month.pct_over5 }}"
+      - name: "Street 10 plus over 30 days"
+        unique_id: street_speed_pct_over10_month
+        icon: mdi:alert-octagon
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.month.pct_over10 }}"
+      - name: "Street average speed 30 days"
+        unique_id: street_speed_avg_month
+        icon: mdi:speedometer-medium
+        unit_of_measurement: "mph"
+        device_class: speed
+        state_class: measurement
+        value_template: "{{ value_json.month.avg_mph }}"
+      - name: "Street 85th percentile 30 days"
+        unique_id: street_speed_p85_month
+        icon: mdi:chart-bell-curve
+        unit_of_measurement: "mph"
+        device_class: speed
+        state_class: measurement
+        value_template: "{{ value_json.month.p85_mph }}"
+      - name: "Street cars measured 30 days"
+        unique_id: street_speed_count_month
+        icon: mdi:car-multiple
+        unit_of_measurement: "cars"
+        state_class: measurement
+        value_template: "{{ value_json.month.count }}"
+      - name: "Street vehicles seen 30 days"
+        unique_id: street_speed_seen_month
+        icon: mdi:eye
+        unit_of_measurement: "vehicles"
+        state_class: measurement
+        value_template: "{{ value_json.seen_30d.total }}"
+        json_attributes_path: "$.seen_30d"
+        json_attributes: [measured, skipped, measured_by_label, since]
+
+      # health: everything Frigate saw vs what got a speed, and when the calculator last ran
+      - name: "Street vehicles seen today"
+        unique_id: street_speed_seen_today
+        icon: mdi:eye
+        unit_of_measurement: "vehicles"
+        state_class: total_increasing
+        value_template: "{{ value_json.seen.today }}"
+        json_attributes_path: "$.seen"
+        json_attributes: [measured_today, skipped_today, skip_reasons_today, last_hour, measured_last_hour]
+
+      - name: "Street measured share today"
+        unique_id: street_speed_measured_pct_today
+        icon: mdi:percent
+        unit_of_measurement: "%"
+        state_class: measurement
+        value_template: "{{ value_json.seen.measured_pct_today }}"
+
+      - name: "Street vehicles seen last hour"
+        unique_id: street_speed_seen_last_hour
+        icon: mdi:eye-outline
+        unit_of_measurement: "vehicles"
+        state_class: measurement
+        value_template: "{{ value_json.seen.last_hour }}"
+
+      - name: "Street last vehicle seen"
+        unique_id: street_speed_last_vehicle_seen
+        icon: mdi:car-clock
+        device_class: timestamp
+        value_template: "{{ value_json.seen.last_time }}"
+
+      - name: "Street calculator last check"
+        unique_id: street_speed_last_check
+        icon: mdi:heart-pulse
+        device_class: timestamp
+        value_template: "{{ value_json.last_check }}"
+
+      - name: "Street average speed last hour"
+        unique_id: street_speed_avg_last_hour
+        icon: mdi:speedometer-medium
+        unit_of_measurement: "mph"
+        device_class: speed
+        state_class: measurement
+        value_template: "{{ value_json.last_hour.avg_mph }}"

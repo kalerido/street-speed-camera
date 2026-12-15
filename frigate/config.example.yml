@@ -1,0 +1,122 @@
+# Frigate config template for the street speed camera (written for Frigate 0.18).
+# Copy to frigate/config/config.yml, then fill in everything marked >>> FILL IN.
+# The camera password comes from .env (FRIGATE_RTSP_PASSWORD).
+# Frigate docs: https://docs.frigate.video/configuration/
+
+mqtt:
+  enabled: false   # Home Assistant reads the speed service over HTTP instead
+
+ui:
+  unit_system: imperial   # mph and feet
+
+# >>> FILL IN: the detector for YOUR hardware.
+# This is for an Intel CPU with built-in graphics (e.g. N100) using OpenVINO.
+# Coral, Nvidia, Hailo, Apple Silicon etc. need a different detector:
+# https://docs.frigate.video/configuration/object_detectors
+detectors:
+  ov:
+    type: openvino
+    device: GPU      # use CPU if Frigate logs a GPU error
+
+model:
+  width: 300
+  height: 300
+  input_tensor: nhwc
+  input_pixel_format: bgr
+  path: /openvino-model/ssdlite_mobilenet_v2.xml
+  labelmap_path: /openvino-model/coco_91cl_bkgr.txt
+
+# >>> FILL IN: your camera's stream addresses.
+# The path after the port differs by brand. These examples are for Reolink;
+# look up "<your camera brand> RTSP URL" for yours.
+go2rtc:
+  streams:
+    driveway:
+      - rtsp://YOUR_USER:{FRIGATE_RTSP_PASSWORD}@YOUR_CAMERA_IP:554/h264Preview_01_main
+    driveway_sub:
+      - rtsp://YOUR_USER:{FRIGATE_RTSP_PASSWORD}@YOUR_CAMERA_IP:554/h264Preview_01_sub
+
+record:
+  enabled: true
+  alerts:
+    retain:
+      days: 7
+  detections:
+    retain:
+      days: 7
+
+snapshots:
+  enabled: true
+  retain:
+    default: 14
+
+cameras:
+  # The camera name "driveway" is what speed.py looks for (env CAMERA in
+  # docker-compose.yaml). If you rename it, change CAMERA too.
+  driveway:
+    ffmpeg:
+      hwaccel_args: preset-vaapi   # Intel/AMD graphics; see Frigate docs for other hardware
+      output_args:
+        record: preset-record-generic-audio-copy
+      inputs:
+        - path: rtsp://127.0.0.1:8554/driveway
+          input_args: preset-rtsp-restream
+          roles: [detect, record]
+    detect:
+      enabled: true
+      # >>> FILL IN: detection size. Bigger = cars are bigger in the picture = better
+      # speeds, but more work for the detector. 1280x720 worked well for a street
+      # ~40-80 ft away. Keep the camera's aspect ratio (16:9 here).
+      width: 1280
+      height: 720
+      # More frames = more points on each car's path = better speeds. Use the
+      # camera's maximum if your detector keeps up (Frigate's System page shows it).
+      fps: 25
+    objects:
+      track: [car, motorcycle, bus]   # this model reports pickups and SUVs as "car"
+      filters:
+        car:
+          # At night, headlight-blurred cars score ~0.6-0.75, so keep the bar low.
+          min_score: 0.4
+          threshold: 0.6
+
+    # ------------------------------------------------------------------
+    # OPTIONAL but recommended once it runs: masks for YOUR view.
+    # Draw them in Frigate's UI (Settings > Masks / Zones) and it writes the
+    # coordinates here. Coordinates are x,y pairs from 0 to 1 (0,0 = top-left).
+    #
+    # motion:
+    #   mask:
+    #     sky:                 # trees blowing in the wind above the road
+    #       coordinates: <draw in Frigate>
+    #     lawn:                # your yard between the camera and the road
+    #       coordinates: <draw in Frigate>
+    #
+    # Object masks stop parked cars (across the street, in driveways) from
+    # being tracked. A car counts only if the BOTTOM of its box is outside the mask:
+    # objects:
+    #   filters:
+    #     car:
+    #       mask:
+    #         across_street:   # everything above the far curb
+    #           coordinates: <draw in Frigate>
+    #         driveway_and_lawn:   # everything below the near curb
+    #           coordinates: <draw in Frigate>
+    #
+    # A Frigate zone is NOT needed: speed.py uses its own landmarks
+    # (x_a, x_b, len_ft in speed/data/settings.json).
+    # ------------------------------------------------------------------
+
+# OPTIONAL: a vehicle-type model (sedan, SUV, pickup...). Train it in Frigate's
+# UI (Classification) with snapshots of your own street first, then uncomment.
+# speed.py reports it as "vehicle_type"; without it the Type card says "not classified".
+# classification:
+#   custom:
+#     vehicle_type:
+#       enabled: true
+#       name: vehicle_type
+#       threshold: 0.8
+#       object_config:
+#         objects:
+#           - car
+#         classification_type: attribute
